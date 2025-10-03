@@ -20,6 +20,9 @@ const properties: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. New Folder',
 		description: "The name of the new folder. If not set, 'Untitled' will be used.",
+		typeOptions: {
+			rows: 2,
+		},
 	},
 	{
 		...driveRLC,

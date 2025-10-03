@@ -1101,6 +1101,9 @@ const versionDescription: INodeTypeDescription = {
 			},
 			placeholder: 'invoices',
 			description: 'The name of folder to create',
+			typeOptions: {
+				rows: 2,
+			},
 		},
 		{
 			displayName: 'Options',
