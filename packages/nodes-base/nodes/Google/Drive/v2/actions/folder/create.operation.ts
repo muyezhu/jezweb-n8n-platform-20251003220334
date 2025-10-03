@@ -17,6 +17,11 @@ const properties: INodeProperties[] = [
 		displayName: 'Folder Name',
 		name: 'name',
 		type: 'string',
+		typeOptions: {
+			fromAI: {
+				description: 'A descriptive name for the folder to create in Google Drive.',
+			},
+		},
 		default: '',
 		placeholder: 'e.g. New Folder',
 		description: "The name of the new folder. If not set, 'Untitled' will be used.",
