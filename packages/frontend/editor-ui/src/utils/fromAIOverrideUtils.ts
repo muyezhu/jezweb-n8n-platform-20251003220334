@@ -14,7 +14,7 @@ export type OverrideContext = {
 		displayName: string;
 		type: NodePropertyTypes;
 		noDataExpression?: boolean;
-		typeOptions?: { editor?: string };
+		typeOptions?: { editor?: string; fromAI?: boolean | { description?: string } };
 	};
 	value: NodeParameterValueType;
 	path: string;
@@ -34,6 +34,8 @@ export type FromAIOverride = {
 	readonly extraProps: Record<FromAIExtraProps, ExtraPropValue>;
 	extraPropValues: Partial<Record<string, NodeParameterValueType>>;
 };
+
+type FromAITypeOption = boolean | { description?: string };
 
 function sanitizeFromAiParameterName(s: string) {
 	s = s.replace(/[^a-zA-Z0-9\-]/g, '_');
@@ -72,6 +74,34 @@ export const fromAIExtraProps: Record<FromAIExtraProps, ExtraPropValue> = {
 		tooltip: i18n.baseText('parameterOverride.descriptionTooltip'),
 	},
 };
+
+function getFromAiTypeOption(
+	parameter: OverrideContext['parameter'],
+): FromAITypeOption | undefined {
+	const option = parameter.typeOptions?.fromAI;
+
+	if (option === undefined) return undefined;
+
+	if (typeof option === 'object') {
+		return { description: option.description };
+	}
+
+	return option;
+}
+
+function buildExtraProps(option: FromAITypeOption | undefined) {
+	const descriptionInitialValue =
+		typeof option === 'object' && option?.description !== undefined
+			? option.description
+			: fromAIExtraProps.description.initialValue;
+
+	return {
+		description: {
+			...fromAIExtraProps.description,
+			initialValue: descriptionInitialValue ?? '',
+		},
+	} satisfies FromAIOverride['extraProps'];
+}
 
 function isExtraPropKey(
 	extraProps: FromAIOverride['extraProps'],
@@ -203,6 +233,11 @@ export function canBeContentOverride(
 	props: Pick<OverrideContext, 'path' | 'parameter'>,
 	node: INodeUi,
 ) {
+	const fromAiTypeOption = getFromAiTypeOption(props.parameter);
+	if (fromAiTypeOption !== undefined) {
+		return fromAiTypeOption !== false;
+	}
+
 	if (NODE_DENYLIST.some((x) => isDeniedNode(x, node))) return false;
 
 	if (PATH_DENYLIST.includes(props.path)) return false;
@@ -228,9 +263,10 @@ export function makeOverrideValue(
 	if (!node) return null;
 
 	if (canBeContentOverride(context, node)) {
+		const extraProps = buildExtraProps(getFromAiTypeOption(context.parameter));
 		const fromAiOverride: FromAIOverride = {
 			type: 'fromAI',
-			extraProps: fromAIExtraProps,
+			extraProps,
 			extraPropValues: {},
 		};
 		updateFromAIOverrideValues(fromAiOverride, context.value?.toString() ?? '');

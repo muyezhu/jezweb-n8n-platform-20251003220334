@@ -123,6 +123,35 @@ describe('makeOverrideValue', () => {
 		expect(result?.type).toEqual('fromAI');
 	});
 
+	it('should allow overrides when fromAI type option is set on a non-ai node', () => {
+		getNodeType.mockReturnValue(NON_AI_NODE_TYPE);
+		const context = makeContext('');
+		context.parameter.typeOptions = { fromAI: true };
+
+		const result = makeOverrideValue(context, mockNodeFromType(NON_AI_NODE_TYPE));
+
+		expect(result).not.toBeNull();
+		expect(result?.type).toEqual('fromAI');
+	});
+
+	it('should use custom description from type options', () => {
+		getNodeType.mockReturnValue(NON_AI_NODE_TYPE);
+		const context = makeContext('');
+		context.parameter.typeOptions = { fromAI: { description: 'Folder name to create' } };
+
+		const result = makeOverrideValue(context, mockNodeFromType(NON_AI_NODE_TYPE));
+
+		expect(result?.extraProps.description.initialValue).toEqual('Folder name to create');
+	});
+
+	it('should not create an override when fromAI type option is false', () => {
+		getNodeType.mockReturnValue(AI_NODE_TYPE);
+		const context = makeContext('');
+		context.parameter.typeOptions = { fromAI: false };
+
+		expect(makeOverrideValue(context, mockNodeFromType(AI_NODE_TYPE))).toBeNull();
+	});
+
 	it('parses existing fromAI overrides', () => {
 		getNodeType.mockReturnValue(AI_NODE_TYPE);
 
